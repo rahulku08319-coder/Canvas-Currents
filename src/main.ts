@@ -18,18 +18,8 @@ async function bootstrap(): Promise<void> {
   const audio = new AudioEngine();
   audio.setSystemAudioEnabled(ytPlayables.isAudioEnabled());
 
-  // Hydrate persistent records and resolve YouTube locale without blocking startup indefinitely
-  const [save, langTag] = await Promise.all([
-    storage.hydrate(),
-    ytPlayables.getLanguage(),
-  ]);
-  setActiveLanguage(langTag);
-  audio.setMuted(save.muted);
-  storage.enableAutoSave();
-
   const game = new CanvasCurrentsGame(canvas, audio, storage);
   const ui = new GameUI(game, audio, storage);
-  ui.applyLocalization();
 
   ytPlayables.onAudioEnabledChange((isAudioEnabled) => {
     audio.setSystemAudioEnabled(isAudioEnabled);
@@ -45,7 +35,21 @@ async function bootstrap(): Promise<void> {
     ui.syncMuteButton();
   });
 
-  await game.init();
+  // Hydrate save data, fetch YouTube locale, and initialize 3D world concurrently
+  const storagePromise = storage.hydrate().then((save) => {
+    audio.setMuted(save.muted);
+    storage.enableAutoSave();
+    ui.syncMuteButton();
+    return save;
+  });
+
+  const langPromise = ytPlayables.getLanguage(600).then((langTag) => {
+    setActiveLanguage(langTag);
+    ui.applyLocalization();
+    return langTag;
+  });
+
+  await Promise.all([game.init(storagePromise), langPromise]);
   ui.renderSkins();
   ui.renderLevelSelect();
   ui.applyLocalization();

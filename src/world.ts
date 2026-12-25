@@ -246,7 +246,7 @@ export class WatercolorWorld {
       lotusGltf,
       krakenHeadGltf,
     ] = await Promise.all([
-      loadTex('assets/textures/watercolor_river.png', true, 4),
+      loadTex('assets/textures/watercolor_river.webp', true, 4),
       gltfLoader.loadAsync('assets/models/boat_skiff.glb'),
       gltfLoader.loadAsync('assets/models/boat_sloop.glb'),
       gltfLoader.loadAsync('assets/models/boat_galleon.glb'),

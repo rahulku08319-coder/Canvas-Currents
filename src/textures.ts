@@ -267,7 +267,7 @@ function heightToNormalTexture(
  * paper terrain PBR set (albedo, Sobel normal with embossed mulberry fibers, roughness).
  */
 export function createColdPressPaperTerrainPBR(maxAniso: number, repeat = 7): ProceduralPBRSet {
-  const size = 1024;
+  const size = 512;
   const invSize = 1 / size;
   const height = new Float32Array(size * size);
 
@@ -304,8 +304,8 @@ export function createColdPressPaperTerrainPBR(maxAniso: number, repeat = 7): Pr
   }
 
   // 2. Emboss dual-tier authentic kozo mulberry fibers (long primary threads + ultra-fine micro-fibrils)
-  stampKozoFibersIntoHeight(height, size, 580, 90210, 0.145, 16, 46);
-  stampKozoFibersIntoHeight(height, size, 640, 31415, 0.085, 6, 18);
+  stampKozoFibersIntoHeight(height, size, 320, 90210, 0.145, 8, 24);
+  stampKozoFibersIntoHeight(height, size, 360, 31415, 0.085, 3, 10);
 
   // 3. Derive archival albedo & roughness directly from the embossed fiber heightfield
   for (let y = 0; y < size; y++) {
@@ -349,11 +349,11 @@ export function createColdPressPaperTerrainPBR(maxAniso: number, repeat = 7): Pr
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
   };
-  for (let i = 0; i < 480; i++) {
+  for (let i = 0; i < 240; i++) {
     const x0 = rand() * size;
     const y0 = rand() * size;
     const ang = rand() * Math.PI * 2;
-    const len = 10 + rand() * 34;
+    const len = 5 + rand() * 17;
     const cx = x0 + Math.cos(ang + 0.25) * (len * 0.5);
     const cy = y0 + Math.sin(ang + 0.25) * (len * 0.5);
     const x1 = x0 + Math.cos(ang) * len;
@@ -400,7 +400,7 @@ export function createColdPressPaperTerrainPBR(maxAniso: number, repeat = 7): Pr
  * for boats, shrines, docks, lotus mines, water lilies, dragon, and Kraken.
  */
 export function createOrigamiWashiPBR(maxAniso: number, repeat = 2.4): ProceduralPBRSet {
-  const size = 1024;
+  const size = 512;
   const invSize = 1 / size;
   const height = new Float32Array(size * size);
 
@@ -438,8 +438,8 @@ export function createOrigamiWashiPBR(maxAniso: number, repeat = 2.4): Procedura
   }
 
   // Dual-tier embossed kozo mulberry silk threads (primary lustrous strands + crisp micro-fibrils)
-  stampKozoFibersIntoHeight(height, size, 520, 4242, 0.165, 18, 56);
-  stampKozoFibersIntoHeight(height, size, 720, 8819, 0.095, 6, 20);
+  stampKozoFibersIntoHeight(height, size, 280, 4242, 0.165, 9, 28);
+  stampKozoFibersIntoHeight(height, size, 380, 8819, 0.095, 3, 10);
 
   for (let y = 0; y < size; y++) {
     const v = y * invSize;
@@ -475,11 +475,11 @@ export function createOrigamiWashiPBR(maxAniso: number, repeat = 2.4): Procedura
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
   };
-  for (let i = 0; i < 460; i++) {
+  for (let i = 0; i < 230; i++) {
     const x0 = rand() * size;
     const y0 = rand() * size;
     const ang = rand() * Math.PI * 2;
-    const len = 14 + rand() * 50;
+    const len = 7 + rand() * 25;
     const cx = x0 + Math.cos(ang + 0.3) * (len * 0.5);
     const cy = y0 + Math.sin(ang + 0.3) * (len * 0.5);
     const x1 = x0 + Math.cos(ang) * len;
@@ -524,7 +524,7 @@ export function createOrigamiWashiPBR(maxAniso: number, repeat = 2.4): Procedura
  * and razor-crisp 512x512 multi-scale periodic Voronoi cellular caustic map for 8K-style 3D water.
  */
 export function createWaterDetailMaps(maxAniso: number): WaterDetailMaps {
-  const size = 1024;
+  const size = 512;
   const invSize = 1 / size;
   const waveHeight = new Float32Array(size * size);
   const tau = Math.PI * 2;
@@ -618,7 +618,7 @@ export function createWaterDetailMaps(maxAniso: number): WaterDetailMaps {
     );
   };
 
-  const cSize = 512;
+  const cSize = 256;
   const causticCanvas = document.createElement('canvas');
   causticCanvas.width = cSize;
   causticCanvas.height = cSize;

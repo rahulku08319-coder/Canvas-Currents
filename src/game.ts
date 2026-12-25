@@ -541,7 +541,7 @@ export class CanvasCurrentsGame {
     const sun = new THREE.DirectionalLight(0xfff3dc, 3.45);
     sun.position.set(24, 21, 13);
     sun.castShadow = true;
-    const shadowRes = isCoarsePointer ? 2048 : 4096;
+    const shadowRes = isCoarsePointer ? 1024 : 2048;
     sun.shadow.mapSize.set(shadowRes, shadowRes);
     sun.shadow.camera.near = 6;
     sun.shadow.camera.far = 84;
@@ -563,9 +563,12 @@ export class CanvasCurrentsGame {
     this.scene.add(fill);
   }
 
-  async init(): Promise<void> {
+  async init(storageReady?: Promise<unknown>): Promise<void> {
     const maxAniso = Math.min(16, this.renderer.capabilities.getMaxAnisotropy());
-    await this.world.init(maxAniso, this.renderer);
+    await Promise.all([
+      this.world.init(maxAniso, this.renderer),
+      storageReady ?? Promise.resolve(),
+    ]);
     this.kraken = new OrigamiKraken(
       this.scene,
       this.world.models.krakenHead,
