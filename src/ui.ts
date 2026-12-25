@@ -4,6 +4,7 @@ import { getUiStrings } from './i18n';
 import { CHAPTERS, TOTAL_LEVELS, getLevelConfig } from './levels';
 import { PlatformStorage } from './platform';
 import { BOAT_SKINS, GameStateSnapshot, SUMIE_STAMPS, SumiStampId, TIDE_PHASES } from './types';
+import { ytPlayables } from './ytPlayables';
 
 function formatPetalGaleLabel(percent: number): string {
   if (percent <= 0) return '0% · Calm';
@@ -179,6 +180,11 @@ export class GameUI {
 
     this.bindControls();
     this.bindGameEvents();
+    if (ytPlayables.isInPlayablesEnv()) {
+      // YouTube Playables provides its own global mute button in the host UI
+      this.muteBtn.classList.add('hidden');
+      document.getElementById('settings-audio-card')?.classList.add('hidden');
+    }
     this.renderSkins();
     this.renderLevelSelect();
     this.applyLocalization();

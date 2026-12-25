@@ -525,7 +525,9 @@ export class CanvasCurrentsGame {
     this.world = new WatercolorWorld(this.scene);
     this.particles = new WatercolorParticles(this.scene);
 
-    this.timer.connect(document);
+    if (!ytPlayables.isInPlayablesEnv()) {
+      this.timer.connect(document);
+    }
     this.bindEvents();
     this.handleResize();
     this.registerDebugHandle();
@@ -4166,7 +4168,9 @@ export class CanvasCurrentsGame {
       this.score,
       this.convoySplits,
     );
-    void ytPlayables.sendScore(this.score);
+    if (this.storage.save.bestScore > 0) {
+      void ytPlayables.sendScore(this.storage.save.bestScore);
+    }
     this.broadcastState();
     this.events.emit('levelComplete', {
       level: this.currentLevel,
@@ -4251,7 +4255,9 @@ export class CanvasCurrentsGame {
       this.convoySplits,
       this.currentLevel,
     );
-    void ytPlayables.sendScore(this.score);
+    if (this.storage.save.bestScore > 0) {
+      void ytPlayables.sendScore(this.storage.save.bestScore);
+    }
     this.broadcastState();
     this.events.emit('gameOver', {
       level: this.currentLevel,
@@ -4395,6 +4401,10 @@ export class CanvasCurrentsGame {
     this.isPointerDown = false;
     this.activePointerId = null;
     this.activeWall = null;
+    if (this.animFrameId !== 0) {
+      cancelAnimationFrame(this.animFrameId);
+      this.animFrameId = 0;
+    }
     this.audio.suspendForPause();
     this.events.emit('pauseChange', { paused: true, bySystem: true });
     void this.storage.flush();
@@ -4408,6 +4418,9 @@ export class CanvasCurrentsGame {
     }
     this.audio.setSystemAudioEnabled(ytPlayables.isAudioEnabled());
     this.audio.resumeFromPause();
+    if (this.ready && this.animFrameId === 0) {
+      this.startLoop();
+    }
     this.events.emit('pauseChange', { paused: this.paused, bySystem: false });
   }
 
@@ -4550,7 +4563,9 @@ export class CanvasCurrentsGame {
     const newScore = oldScore * 2;
     this.score = newScore;
     const res = this.storage.applyDoubleScoreBonus(this.currentLevel, oldScore, newScore);
-    void ytPlayables.sendScore(newScore);
+    if (this.storage.save.bestScore > 0) {
+      void ytPlayables.sendScore(this.storage.save.bestScore);
+    }
     this.audio.unlock();
     this.audio.play('level_complete', 0.78);
     const t = getUiStrings();
@@ -4603,7 +4618,12 @@ export class CanvasCurrentsGame {
   }
 
   private startLoop(): void {
+    if (this.animFrameId !== 0 || this.systemPaused) return;
     const tick = (time: number) => {
+      if (this.systemPaused) {
+        this.animFrameId = 0;
+        return;
+      }
       this.animFrameId = requestAnimationFrame(tick);
       this.timer.update(time);
       const dt = Math.min(0.05, this.timer.getDelta());

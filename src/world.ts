@@ -318,8 +318,8 @@ export class WatercolorWorld {
   }
 
   private setupStudioEnvironment(renderer: THREE.WebGLRenderer): void {
-    const w = 1024;
-    const h = 512;
+    const w = 512;
+    const h = 256;
     const canvas = document.createElement('canvas');
     canvas.width = w;
     canvas.height = h;

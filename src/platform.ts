@@ -188,6 +188,7 @@ export class PlatformStorage {
   private data: PersistentSave = structuredClone(DEFAULT_SAVE);
   private unsubscribeAutoSave: (() => void) | null = null;
   private pendingSavePromise: Promise<void> | null = null;
+  private hydrated = false;
 
   get save(): PersistentSave {
     return this.data;
@@ -199,12 +200,14 @@ export class PlatformStorage {
         const raw = await ytPlayables.loadData(2500);
         if (raw) {
           this.data = sanitizeSave(JSON.parse(raw));
+          this.hydrated = true;
           return this.data;
         }
       } catch {
         ytPlayables.logWarning();
       }
       this.data = sanitizeSave(null);
+      this.hydrated = true;
       return this.data;
     }
 
@@ -217,6 +220,7 @@ export class PlatformStorage {
         ]);
         if (raw) {
           this.data = sanitizeSave(raw);
+          this.hydrated = true;
           return this.data;
         }
       } catch {
@@ -225,6 +229,7 @@ export class PlatformStorage {
     }
     const local = readLocalFallback();
     this.data = sanitizeSave(local);
+    this.hydrated = true;
     return this.data;
   }
 
@@ -251,6 +256,7 @@ export class PlatformStorage {
 
   async persist(): Promise<void> {
     if (ytPlayables.isInPlayablesEnv()) {
+      if (!this.hydrated) return;
       const json = this.serializeForCloud();
       this.pendingSavePromise = ytPlayables.saveData(json).then(() => undefined);
       return this.pendingSavePromise;

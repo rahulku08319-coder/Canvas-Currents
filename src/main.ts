@@ -35,7 +35,7 @@ async function bootstrap(): Promise<void> {
     ui.syncMuteButton();
   });
 
-  // Hydrate save data, fetch YouTube locale, and initialize 3D world concurrently
+  // Hydrate cloud save & initialize 3D world concurrently without blocking on language lookup
   const storagePromise = storage.hydrate().then((save) => {
     audio.setMuted(save.muted);
     storage.enableAutoSave();
@@ -43,13 +43,12 @@ async function bootstrap(): Promise<void> {
     return save;
   });
 
-  const langPromise = ytPlayables.getLanguage(600).then((langTag) => {
+  void ytPlayables.getLanguage(1200).then((langTag) => {
     setActiveLanguage(langTag);
     ui.applyLocalization();
-    return langTag;
   });
 
-  await Promise.all([game.init(storagePromise), langPromise]);
+  await game.init(storagePromise);
   ui.renderSkins();
   ui.renderLevelSelect();
   ui.applyLocalization();
